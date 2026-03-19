@@ -65,8 +65,9 @@ export default function ClientsPage() {
 
   const { data, loading, error } = useQuery<{ clients: any[] }>(CLIENTS_QUERY);
 
-  const [createClient, { loading: creating }] = useMutation(CREATE_CLIENT_MUTATION, {
-    update(cache, { data: { createClient: newClient } }) {
+  const [createClient, { loading: creating }] = useMutation<{ createClient: any }>(CREATE_CLIENT_MUTATION, {
+    update(cache, { data }) {
+      const newClient = data?.createClient;
       const existing = cache.readQuery<{ clients: any[] }>({ query: CLIENTS_QUERY });
       if (!existing) return;
       cache.writeQuery({
