@@ -59,47 +59,50 @@ export default async function handler(req, res) {
     return;
   }
 
-  const server = await getServer();
+  try {
+    const server = await getServer();
 
-  // Build a fake "request" object that context.js expects (it reads request.auth)
-  const auth = await extractAuth(req);
-  const fakeRequest = { auth };
+    const auth = await extractAuth(req);
+    const fakeRequest = { auth };
 
-  // Vercel pre-parses the body; fall back to stream reading if not available.
-  let parsedBody = req.body;
-  if (parsedBody === undefined) {
-    const raw = await new Promise((resolve) => {
-      let data = '';
-      req.on('data', (chunk) => { data += chunk; });
-      req.on('end', () => resolve(data));
-    });
-    parsedBody = raw ? JSON.parse(raw) : undefined;
-  }
-
-  const httpGraphQLResponse = await server.executeHTTPGraphQLRequest({
-    httpGraphQLRequest: {
-      method:  req.method.toUpperCase(),
-      headers: { entries: () => Object.entries(req.headers) },
-      search:  new URL(req.url, 'http://localhost').search,
-      body:    parsedBody,
-    },
-    context: () => buildContext(fakeRequest),
-  });
-
-  // Write status + headers
-  const status = httpGraphQLResponse.status ?? 200;
-  res.writeHead(status, {
-    ...headers,
-    ...Object.fromEntries(httpGraphQLResponse.headers),
-  });
-
-  // Stream body
-  if (httpGraphQLResponse.body.kind === 'complete') {
-    res.end(httpGraphQLResponse.body.string);
-  } else {
-    for await (const chunk of httpGraphQLResponse.body.asyncIterator) {
-      res.write(chunk);
+    // Vercel pre-parses the body; fall back to stream reading if not available.
+    let parsedBody = req.body;
+    if (parsedBody === undefined) {
+      const raw = await new Promise((resolve) => {
+        let data = '';
+        req.on('data', (chunk) => { data += chunk; });
+        req.on('end', () => resolve(data));
+      });
+      parsedBody = raw ? JSON.parse(raw) : undefined;
     }
-    res.end();
+
+    const httpGraphQLResponse = await server.executeHTTPGraphQLRequest({
+      httpGraphQLRequest: {
+        method:  req.method.toUpperCase(),
+        headers: { entries: () => Object.entries(req.headers) },
+        search:  new URL(req.url, 'http://localhost').search,
+        body:    parsedBody,
+      },
+      context: () => buildContext(fakeRequest),
+    });
+
+    const status = httpGraphQLResponse.status ?? 200;
+    res.writeHead(status, {
+      ...headers,
+      ...Object.fromEntries(httpGraphQLResponse.headers),
+    });
+
+    if (httpGraphQLResponse.body.kind === 'complete') {
+      res.end(httpGraphQLResponse.body.string);
+    } else {
+      for await (const chunk of httpGraphQLResponse.body.asyncIterator) {
+        res.write(chunk);
+      }
+      res.end();
+    }
+  } catch (err) {
+    console.error('GraphQL handler error:', err);
+    res.writeHead(500, { ...headers, 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ errors: [{ message: 'Internal server error' }] }));
   }
 }
