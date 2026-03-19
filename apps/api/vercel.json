@@ -1,10 +1,6 @@
 {
-  "version": 2,
-  "builds": [
-    { "src": "api/**/*.js", "use": "@vercel/node" }
-  ],
-  "routes": [
-    { "src": "/graphql",         "dest": "/api/graphql.js" },
-    { "src": "/webhooks/clerk",  "dest": "/api/webhooks/clerk.js" }
+  "rewrites": [
+    { "source": "/graphql",        "destination": "/api/graphql" },
+    { "source": "/webhooks/clerk", "destination": "/api/webhooks/clerk" }
   ]
 }
