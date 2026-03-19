@@ -1,0 +1,454 @@
+scalar Date
+
+# ─── Enums ───────────────────────────────────────────────────────────────────
+
+enum Role {
+  client
+  consultancy
+  admin
+}
+
+enum ClientStatus {
+  active
+  inactive
+}
+
+enum ProjectStatus {
+  draft
+  active
+  complete
+}
+
+enum ReportStatus {
+  draft
+  published
+}
+
+enum Priority {
+  low
+  medium
+  high
+}
+
+enum RecommendationStatus {
+  open
+  accepted
+  dismissed
+}
+
+enum InvoiceStatus {
+  draft
+  sent
+  paid
+  overdue
+}
+
+enum InviteStatus {
+  pending
+  accepted
+  expired
+  revoked
+}
+
+enum OfferStatus {
+  draft
+  sent
+  accepted
+  rejected
+}
+
+enum ServiceType {
+  report
+  recommendation
+  document
+  service
+}
+
+# ─── Types ───────────────────────────────────────────────────────────────────
+
+type User {
+  id: ID!
+  email: String!
+  name: String!
+  role: Role!
+  consultancy: Consultancy
+  client: Client
+  createdAt: Date!
+  updatedAt: Date!
+}
+
+type Consultancy {
+  id: ID!
+  companyName: String!
+  industry: String
+  specialisms: [String!]
+  users: [User!]
+  clients: [Client!]
+  services: [Service!]
+  createdAt: Date!
+  updatedAt: Date!
+}
+
+type Client {
+  id: ID!
+  consultancy: Consultancy!
+  companyName: String!
+  status: ClientStatus!
+  onboardedAt: Date
+  users: [User!]
+  projects: [Project!]
+  createdAt: Date!
+  updatedAt: Date!
+}
+
+type Project {
+  id: ID!
+  consultancy: Consultancy!
+  client: Client!
+  title: String!
+  status: ProjectStatus!
+  startDate: Date
+  endDate: Date
+  reports: [Report!]
+  recommendations: [Recommendation!]
+  invoices: [Invoice!]
+  documents: [Document!]
+  messages: [Message!]
+  createdAt: Date!
+  updatedAt: Date!
+}
+
+type Report {
+  id: ID!
+  project: Project!
+  author: User!
+  title: String!
+  content: String
+  status: ReportStatus!
+  publishedAt: Date
+  createdAt: Date!
+  updatedAt: Date!
+}
+
+type Recommendation {
+  id: ID!
+  project: Project!
+  author: User!
+  title: String!
+  body: String
+  priority: Priority!
+  status: RecommendationStatus!
+  createdAt: Date!
+  updatedAt: Date!
+}
+
+type Invoice {
+  id: ID!
+  project: Project!
+  client: Client!
+  amount: Float!
+  currency: String!
+  status: InvoiceStatus!
+  dueDate: Date
+  createdAt: Date!
+  updatedAt: Date!
+}
+
+type Document {
+  id: ID!
+  project: Project!
+  uploadedBy: User!
+  name: String!
+  url: String!
+  type: String
+  uploadedAt: Date!
+}
+
+type Message {
+  id: ID!
+  project: Project!
+  sender: User!
+  body: String!
+  sentAt: Date!
+  read: Boolean!
+}
+
+type Invite {
+  id: ID!
+  consultancy: Consultancy
+  client: Client
+  email: String!
+  role: Role!
+  status: InviteStatus!
+  expiresAt: Date
+  invitedAt: Date!
+  createdAt: Date!
+  updatedAt: Date!
+}
+
+type Service {
+  id: ID!
+  consultancy: Consultancy!
+  type: ServiceType!
+  name: String!
+  description: String
+  defaultUnitPrice: Float!
+  currency: String!
+  active: Boolean!
+  createdAt: Date!
+  updatedAt: Date!
+}
+
+type OfferItem {
+  service: Service
+  type: ServiceType!
+  serviceName: String!
+  description: String
+  quantity: Float!
+  unitPrice: Float!
+  subtotal: Float!
+}
+
+type Offer {
+  id: ID!
+  consultancy: Consultancy!
+  client: Client!
+  project: Project
+  title: String!
+  items: [OfferItem!]!
+  totalAmount: Float!
+  currency: String!
+  status: OfferStatus!
+  validUntil: Date
+  notes: String
+  createdAt: Date!
+  updatedAt: Date!
+}
+
+# ─── Inputs ──────────────────────────────────────────────────────────────────
+
+input CreateInviteInput {
+  email: String!
+  role: Role!
+  consultancyId: ID
+  clientId: ID
+}
+
+input CreateConsultancyInput {
+  companyName: String!
+  industry: String
+  specialisms: [String!]
+}
+
+input UpdateConsultancyInput {
+  companyName: String
+  industry: String
+  specialisms: [String!]
+}
+
+input CreateClientInput {
+  consultancyId: ID!
+  companyName: String!
+}
+
+input UpdateClientInput {
+  companyName: String
+  status: ClientStatus
+}
+
+input CreateProjectInput {
+  clientId: ID!
+  title: String!
+  startDate: Date
+  endDate: Date
+}
+
+input UpdateProjectInput {
+  title: String
+  status: ProjectStatus
+  startDate: Date
+  endDate: Date
+}
+
+input CreateReportInput {
+  projectId: ID!
+  title: String!
+  content: String
+}
+
+input UpdateReportInput {
+  title: String
+  content: String
+}
+
+input CreateRecommendationInput {
+  projectId: ID!
+  title: String!
+  body: String
+  priority: Priority
+}
+
+input UpdateRecommendationInput {
+  title: String
+  body: String
+  priority: Priority
+  status: RecommendationStatus
+}
+
+input CreateInvoiceInput {
+  projectId: ID!
+  clientId: ID!
+  amount: Float!
+  currency: String
+  dueDate: Date
+}
+
+input UpdateInvoiceInput {
+  amount: Float
+  currency: String
+  status: InvoiceStatus
+  dueDate: Date
+}
+
+input CreateDocumentInput {
+  projectId: ID!
+  name: String!
+  url: String!
+  type: String
+}
+
+input SendMessageInput {
+  projectId: ID!
+  body: String!
+}
+
+input CreateServiceInput {
+  type: ServiceType!
+  name: String!
+  description: String
+  defaultUnitPrice: Float!
+  currency: String
+}
+
+input UpdateServiceInput {
+  type: ServiceType
+  name: String
+  description: String
+  defaultUnitPrice: Float
+  currency: String
+  active: Boolean
+}
+
+input OfferItemInput {
+  serviceId: ID
+  type: ServiceType!
+  serviceName: String!
+  description: String
+  quantity: Float!
+  unitPrice: Float!
+}
+
+input CreateOfferInput {
+  clientId: ID!
+  title: String!
+  items: [OfferItemInput!]!
+  currency: String
+  validUntil: Date
+  notes: String
+}
+
+input UpdateOfferInput {
+  title: String
+  items: [OfferItemInput!]
+  currency: String
+  validUntil: Date
+  notes: String
+}
+
+# ─── Queries ─────────────────────────────────────────────────────────────────
+
+type Query {
+  me: User
+
+  consultancy(id: ID!): Consultancy
+
+  clients: [Client!]!
+  client(id: ID!): Client
+
+  projects(clientId: ID): [Project!]!
+  project(id: ID!): Project
+
+  reports(projectId: ID!): [Report!]!
+  report(id: ID!): Report
+
+  recommendations(projectId: ID!): [Recommendation!]!
+  recommendation(id: ID!): Recommendation
+
+  invoices(projectId: ID!): [Invoice!]!
+  invoice(id: ID!): Invoice
+
+  documents(projectId: ID!): [Document!]!
+
+  messages(projectId: ID!): [Message!]!
+
+  invites: [Invite!]!
+
+  services: [Service!]!
+  service(id: ID!): Service
+
+  offers(clientId: ID): [Offer!]!
+  offer(id: ID!): Offer
+}
+
+# ─── Mutations ───────────────────────────────────────────────────────────────
+
+type Mutation {
+  # Invites
+  createInvite(input: CreateInviteInput!): Invite!
+  revokeInvite(id: ID!): Invite!
+
+  # Consultancy
+  createConsultancy(input: CreateConsultancyInput!): Consultancy!
+  updateConsultancy(id: ID!, input: UpdateConsultancyInput!): Consultancy!
+
+  # Client
+  createClient(input: CreateClientInput!): Client!
+  updateClient(id: ID!, input: UpdateClientInput!): Client!
+
+  # Project
+  createProject(input: CreateProjectInput!): Project!
+  updateProject(id: ID!, input: UpdateProjectInput!): Project!
+
+  # Report
+  createReport(input: CreateReportInput!): Report!
+  updateReport(id: ID!, input: UpdateReportInput!): Report!
+  publishReport(id: ID!): Report!
+
+  # Recommendation
+  createRecommendation(input: CreateRecommendationInput!): Recommendation!
+  updateRecommendation(id: ID!, input: UpdateRecommendationInput!): Recommendation!
+
+  # Invoice
+  createInvoice(input: CreateInvoiceInput!): Invoice!
+  updateInvoice(id: ID!, input: UpdateInvoiceInput!): Invoice!
+
+  # Document
+  createDocument(input: CreateDocumentInput!): Document!
+  deleteDocument(id: ID!): ID!
+
+  # Message
+  sendMessage(input: SendMessageInput!): Message!
+  markMessageRead(id: ID!): Message!
+
+  # Service
+  createService(input: CreateServiceInput!): Service!
+  updateService(id: ID!, input: UpdateServiceInput!): Service!
+
+  # Offer
+  createOffer(input: CreateOfferInput!): Offer!
+  updateOffer(id: ID!, input: UpdateOfferInput!): Offer!
+  sendOffer(id: ID!): Offer!
+  acceptOffer(id: ID!): Offer!
+  rejectOffer(id: ID!): Offer!
+  convertOfferToProject(id: ID!): Project!
+}
