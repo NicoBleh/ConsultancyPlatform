@@ -19,13 +19,13 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 
-const CLIENTS_QUERY = gql`
+export const CLIENTS_QUERY = gql`
   query ClientsForNewOffer {
     clients { id companyName }
   }
 `;
 
-const CREATE_OFFER = gql`
+export const CREATE_OFFER = gql`
   mutation CreateOffer($input: CreateOfferInput!) {
     createOffer(input: $input) { id }
   }

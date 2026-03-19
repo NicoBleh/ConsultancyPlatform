@@ -9,7 +9,9 @@
     "dev:api": "npm -w apps/api run dev",
     "dev:portal": "npm -w apps/consultancy-portal run dev",
     "seed": "npm -w apps/api run seed",
-    "test": "npm -w apps/api run test",
+    "test": "npm -w apps/api run test && npm -w apps/consultancy-portal run test",
+    "test:api": "npm -w apps/api run test",
+    "test:portal": "npm -w apps/consultancy-portal run test",
     "test:watch": "npm -w apps/api run test:watch"
   }
 }

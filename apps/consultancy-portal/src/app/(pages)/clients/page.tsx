@@ -25,7 +25,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 
-const CLIENTS_QUERY = gql`
+export const CLIENTS_QUERY = gql`
   query Clients {
     clients {
       id
@@ -36,7 +36,7 @@ const CLIENTS_QUERY = gql`
   }
 `;
 
-const CREATE_CLIENT_MUTATION = gql`
+export const CREATE_CLIENT_MUTATION = gql`
   mutation CreateClient($input: CreateClientInput!) {
     createClient(input: $input) {
       id
