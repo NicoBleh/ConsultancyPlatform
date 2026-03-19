@@ -121,7 +121,7 @@ export default function NewOfferPage() {
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <Label>Client</Label>
-                <Select value={clientId} onValueChange={setClientId} disabled={loadingClients}>
+                <Select value={clientId} onValueChange={(v) => setClientId(v ?? '')} disabled={loadingClients}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select client…" />
                   </SelectTrigger>
@@ -146,7 +146,7 @@ export default function NewOfferPage() {
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <Label>Currency</Label>
-                <Select value={currency} onValueChange={setCurrency}>
+                <Select value={currency} onValueChange={(v) => setCurrency(v ?? 'EUR')}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
@@ -202,7 +202,7 @@ export default function NewOfferPage() {
                   value={item.serviceName}
                   onChange={(e) => updateItem(i, { serviceName: e.target.value })}
                 />
-                <Select value={item.type} onValueChange={(v) => updateItem(i, { type: v })}>
+                <Select value={item.type} onValueChange={(v) => updateItem(i, { type: v ?? 'service' })}>
                   <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {SERVICE_TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}

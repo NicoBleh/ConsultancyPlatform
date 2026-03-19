@@ -63,7 +63,7 @@ export default function OffersPage() {
   const router = useRouter();
   const { data, loading, error } = useQuery<{ offers: any[] }>(OFFERS_QUERY);
 
-  const [sendOffer]    = useMutation(SEND_OFFER);
+  const [sendOffer]    = useMutation<{ sendOffer: { status: string } }>(SEND_OFFER);
   const [convertOffer] = useMutation(CONVERT_OFFER, {
     onCompleted: () => router.push('/projects'),
   });
@@ -73,7 +73,9 @@ export default function OffersPage() {
   async function handleSend(id: string) {
     await sendOffer({
       variables: { id },
-      update(cache, { data: { sendOffer: updated } }) {
+      update(cache, { data }) {
+        const updated = data?.sendOffer;
+        if (!updated) return;
         cache.modify({
           id: cache.identify({ __typename: 'Offer', id }),
           fields: { status: () => updated.status },
