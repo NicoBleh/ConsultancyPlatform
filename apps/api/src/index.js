@@ -1,7 +1,4 @@
 import 'dotenv/config';
-import { readFileSync } from 'fs';
-import { dirname, join } from 'path';
-import { fileURLToPath } from 'url';
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import { ApolloServer } from '@apollo/server';
@@ -11,9 +8,7 @@ import authPlugin from './plugins/auth.js';
 import webhookPlugin from './plugins/webhook.js';
 import { buildContext } from './graphql/context.js';
 import { resolvers } from './graphql/resolvers/index.js';
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const typeDefs = readFileSync(join(__dirname, 'graphql/schema.graphql'), 'utf-8');
+import { typeDefs } from './graphql/schema.js';
 
 const fastify = Fastify({ logger: true });
 

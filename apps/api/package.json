@@ -6,7 +6,9 @@
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
     "seed": "node src/seed.js",
-    "link-user": "node src/scripts/link-user.js"
+    "link-user": "node src/scripts/link-user.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@apollo/server": "^5.4.0",
@@ -20,5 +22,9 @@
     "graphql-scalars": "^1.23.0",
     "mongoose": "^9.3.1",
     "svix": "^1.24.0"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^11.0.1",
+    "vitest": "^4.1.0"
   }
 }
