@@ -76,7 +76,7 @@ export default async function handler(req, res) {
       method:  req.method.toUpperCase(),
       headers: { entries: () => Object.entries(req.headers) },
       search:  new URL(req.url, 'http://localhost').search,
-      body:    JSON.parse(body),
+      body:    body ? JSON.parse(body) : undefined,
     },
     context: () => buildContext(fakeRequest),
   });
