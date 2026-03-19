@@ -7,12 +7,12 @@ export const serviceResolvers = {
     services: async (_, __, context) => {
       requireRole(context, 'consultancy', 'admin');
       const filter = context.role === 'admin' ? {} : { consultancyId: context.consultancyId, active: true };
-      return Service.find(filter).lean();
+      return Service.find(filter).lean().exec();
     },
 
     service: async (_, { id }, context) => {
       requireRole(context, 'consultancy', 'admin');
-      return Service.findById(id).lean();
+      return Service.findById(id).lean().exec();
     },
   },
 
@@ -28,12 +28,12 @@ export const serviceResolvers = {
       const filter = context.role === 'admin'
         ? { _id: id }
         : { _id: id, consultancyId: context.consultancyId };
-      return Service.findOneAndUpdate(filter, input, { new: true }).lean();
+      return Service.findOneAndUpdate(filter, input, { new: true }).lean().exec();
     },
   },
 
   Service: {
     id:          (s) => s._id.toString(),
-    consultancy: (s) => Consultancy.findById(s.consultancyId).lean(),
+    consultancy: (s) => Consultancy.findById(s.consultancyId).lean().exec(),
   },
 };

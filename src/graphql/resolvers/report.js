@@ -7,12 +7,12 @@ export const reportResolvers = {
   Query: {
     reports: async (_, { projectId }, context) => {
       requireRole(context, 'consultancy', 'client', 'admin');
-      return Report.find({ projectId }).lean();
+      return Report.find({ projectId }).lean().exec();
     },
 
     report: async (_, { id }, context) => {
       requireRole(context, 'consultancy', 'client', 'admin');
-      return Report.findById(id).lean();
+      return Report.findById(id).lean().exec();
     },
   },
 
@@ -28,7 +28,7 @@ export const reportResolvers = {
         { _id: id, authorId: context.userId },
         input,
         { new: true },
-      ).lean();
+      ).lean().exec();
     },
 
     publishReport: async (_, { id }, context) => {
@@ -37,13 +37,13 @@ export const reportResolvers = {
         { _id: id },
         { status: 'published', publishedAt: new Date() },
         { new: true },
-      ).lean();
+      ).lean().exec();
     },
   },
 
   Report: {
     id:      (r) => r._id.toString(),
-    project: (r) => Project.findById(r.projectId).lean(),
-    author:  (r) => User.findById(r.authorId).lean(),
+    project: (r) => Project.findById(r.projectId).lean().exec(),
+    author:  (r) => User.findById(r.authorId).lean().exec(),
   },
 };

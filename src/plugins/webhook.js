@@ -1,9 +1,10 @@
-import fp from 'fastify-plugin';
 import { Webhook } from 'svix';
 import User from '../models/User.js';
 import Invite from '../models/Invite.js';
 
-export default fp(async (fastify) => {
+// No fp() wrapper — keeps the content type parser scoped to this plugin only,
+// so it doesn't override Fastify's default JSON parser for the GraphQL route.
+export default async function webhookPlugin(fastify) {
   fastify.addContentTypeParser(
     'application/json',
     { parseAs: 'string' },
@@ -41,4 +42,4 @@ export default fp(async (fastify) => {
 
     reply.send({ received: true });
   });
-});
+}

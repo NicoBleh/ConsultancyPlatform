@@ -1,11 +1,15 @@
 {
-  "name": "consultancy-platform-api",
+  "name": "consultancy-platform",
   "version": "1.0.0",
   "type": "module",
+  "workspaces": [
+    "apps/*"
+  ],
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
-    "seed": "node src/seed.js"
+    "seed": "node src/seed.js",
+    "dev:portal": "npm run dev --workspace=apps/consultancy-portal"
   },
   "dependencies": {
     "@apollo/server": "^5.4.0",

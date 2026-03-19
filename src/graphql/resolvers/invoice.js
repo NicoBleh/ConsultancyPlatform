@@ -9,14 +9,14 @@ export const invoiceResolvers = {
       requireRole(context, 'consultancy', 'client', 'admin');
       const filter = { projectId };
       if (context.role === 'client') filter.clientId = context.clientId;
-      return Invoice.find(filter).lean();
+      return Invoice.find(filter).lean().exec();
     },
 
     invoice: async (_, { id }, context) => {
       requireRole(context, 'consultancy', 'client', 'admin');
       const filter = { _id: id };
       if (context.role === 'client') filter.clientId = context.clientId;
-      return Invoice.findOne(filter).lean();
+      return Invoice.findOne(filter).lean().exec();
     },
   },
 
@@ -28,13 +28,13 @@ export const invoiceResolvers = {
 
     updateInvoice: async (_, { id, input }, context) => {
       requireRole(context, 'consultancy', 'admin');
-      return Invoice.findByIdAndUpdate(id, input, { new: true }).lean();
+      return Invoice.findByIdAndUpdate(id, input, { new: true }).lean().exec();
     },
   },
 
   Invoice: {
     id:      (i) => i._id.toString(),
-    project: (i) => Project.findById(i.projectId).lean(),
-    client:  (i) => Client.findById(i.clientId).lean(),
+    project: (i) => Project.findById(i.projectId).lean().exec(),
+    client:  (i) => Client.findById(i.clientId).lean().exec(),
   },
 };

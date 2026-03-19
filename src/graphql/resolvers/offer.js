@@ -16,11 +16,11 @@ export const offerResolvers = {
       requireRole(context, 'consultancy', 'client', 'admin');
 
       if (context.role === 'client') {
-        return Offer.find({ clientId: context.clientId }).lean();
+        return Offer.find({ clientId: context.clientId }).lean().exec();
       }
       const filter = context.role === 'admin' ? {} : { consultancyId: context.consultancyId };
       if (clientId) filter.clientId = clientId;
-      return Offer.find(filter).lean();
+      return Offer.find(filter).lean().exec();
     },
 
     offer: async (_, { id }, context) => {
@@ -28,7 +28,7 @@ export const offerResolvers = {
       const filter = { _id: id };
       if (context.role === 'client') filter.clientId = context.clientId;
       if (context.role === 'consultancy') filter.consultancyId = context.consultancyId;
-      return Offer.findOne(filter).lean();
+      return Offer.findOne(filter).lean().exec();
     },
   },
 
@@ -60,31 +60,31 @@ export const offerResolvers = {
       const filter = context.role === 'admin'
         ? { _id: id }
         : { _id: id, consultancyId: context.consultancyId };
-      return Offer.findOneAndUpdate(filter, update, { new: true }).lean();
+      return Offer.findOneAndUpdate(filter, update, { new: true }).lean().exec();
     },
 
     sendOffer: async (_, { id }, context) => {
       requireRole(context, 'consultancy', 'admin');
-      return Offer.findByIdAndUpdate(id, { status: 'sent' }, { new: true }).lean();
+      return Offer.findByIdAndUpdate(id, { status: 'sent' }, { new: true }).lean().exec();
     },
 
     acceptOffer: async (_, { id }, context) => {
       requireRole(context, 'client', 'admin');
       const filter = { _id: id };
       if (context.role === 'client') filter.clientId = context.clientId;
-      return Offer.findOneAndUpdate(filter, { status: 'accepted' }, { new: true }).lean();
+      return Offer.findOneAndUpdate(filter, { status: 'accepted' }, { new: true }).lean().exec();
     },
 
     rejectOffer: async (_, { id }, context) => {
       requireRole(context, 'client', 'admin');
       const filter = { _id: id };
       if (context.role === 'client') filter.clientId = context.clientId;
-      return Offer.findOneAndUpdate(filter, { status: 'rejected' }, { new: true }).lean();
+      return Offer.findOneAndUpdate(filter, { status: 'rejected' }, { new: true }).lean().exec();
     },
 
     convertOfferToProject: async (_, { id }, context) => {
       requireRole(context, 'consultancy', 'admin');
-      const offer = await Offer.findById(id).lean();
+      const offer = await Offer.findById(id).lean().exec();
       if (!offer) throw new GraphQLError('Offer not found', { extensions: { code: 'NOT_FOUND' } });
       if (offer.status !== 'accepted') {
         throw new GraphQLError('Offer must be accepted before converting to a project', {
@@ -104,12 +104,12 @@ export const offerResolvers = {
 
   Offer: {
     id:          (o) => o._id.toString(),
-    consultancy: (o) => Consultancy.findById(o.consultancyId).lean(),
-    client:      (o) => Client.findById(o.clientId).lean(),
-    project:     (o) => o.projectId ? Project.findById(o.projectId).lean() : null,
+    consultancy: (o) => Consultancy.findById(o.consultancyId).lean().exec(),
+    client:      (o) => Client.findById(o.clientId).lean().exec(),
+    project:     (o) => o.projectId ? Project.findById(o.projectId).lean().exec() : null,
   },
 
   OfferItem: {
-    service: (item) => item.serviceId ? Service.findById(item.serviceId).lean() : null,
+    service: (item) => item.serviceId ? Service.findById(item.serviceId).lean().exec() : null,
   },
 };

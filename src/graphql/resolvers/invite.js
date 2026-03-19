@@ -9,7 +9,7 @@ export const inviteResolvers = {
     invites: async (_, __, context) => {
       requireRole(context, 'consultancy', 'admin');
       const filter = context.role === 'admin' ? {} : { consultancyId: context.consultancyId };
-      return Invite.find(filter).lean();
+      return Invite.find(filter).lean().exec();
     },
   },
 
@@ -40,15 +40,15 @@ export const inviteResolvers = {
 
     revokeInvite: async (_, { id }, context) => {
       requireRole(context, 'consultancy', 'admin');
-      const invite = await Invite.findById(id).lean();
+      const invite = await Invite.findById(id).lean().exec();
       await clerk.invitations.revokeInvitation(invite.clerkInvitationId);
-      return Invite.findByIdAndUpdate(id, { status: 'revoked' }, { new: true }).lean();
+      return Invite.findByIdAndUpdate(id, { status: 'revoked' }, { new: true }).lean().exec();
     },
   },
 
   Invite: {
     id:          (i) => i._id.toString(),
-    consultancy: (i) => i.consultancyId ? Consultancy.findById(i.consultancyId).lean() : null,
-    client:      (i) => i.clientId ? Client.findById(i.clientId).lean() : null,
+    consultancy: (i) => i.consultancyId ? Consultancy.findById(i.consultancyId).lean().exec() : null,
+    client:      (i) => i.clientId ? Client.findById(i.clientId).lean().exec() : null,
   },
 };

@@ -6,13 +6,13 @@ export const userResolvers = {
   Query: {
     me: async (_, __, context) => {
       if (!context.userId) return null;
-      return User.findById(context.userId).lean();
+      return User.findById(context.userId).lean().exec();
     },
   },
 
   User: {
     id:          (u) => u._id.toString(),
-    consultancy: (u) => u.consultancyId ? Consultancy.findById(u.consultancyId).lean() : null,
-    client:      (u) => u.clientId ? Client.findById(u.clientId).lean() : null,
+    consultancy: (u) => u.consultancyId ? Consultancy.findById(u.consultancyId).lean().exec() : null,
+    client:      (u) => u.clientId ? Client.findById(u.clientId).lean().exec() : null,
   },
 };

@@ -7,7 +7,7 @@ export const documentResolvers = {
   Query: {
     documents: async (_, { projectId }, context) => {
       requireRole(context, 'consultancy', 'client', 'admin');
-      return Document.find({ projectId }).lean();
+      return Document.find({ projectId }).lean().exec();
     },
   },
 
@@ -26,7 +26,7 @@ export const documentResolvers = {
 
   Document: {
     id:         (d) => d._id.toString(),
-    project:    (d) => Project.findById(d.projectId).lean(),
-    uploadedBy: (d) => User.findById(d.uploadedBy).lean(),
+    project:    (d) => Project.findById(d.projectId).lean().exec(),
+    uploadedBy: (d) => User.findById(d.uploadedBy).lean().exec(),
   },
 };

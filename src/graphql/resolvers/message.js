@@ -7,7 +7,7 @@ export const messageResolvers = {
   Query: {
     messages: async (_, { projectId }, context) => {
       requireRole(context, 'consultancy', 'client', 'admin');
-      return Message.find({ projectId }).sort({ sentAt: 1 }).lean();
+      return Message.find({ projectId }).sort({ sentAt: 1 }).lean().exec();
     },
   },
 
@@ -19,13 +19,13 @@ export const messageResolvers = {
 
     markMessageRead: async (_, { id }, context) => {
       requireRole(context, 'consultancy', 'client', 'admin');
-      return Message.findByIdAndUpdate(id, { read: true }, { new: true }).lean();
+      return Message.findByIdAndUpdate(id, { read: true }, { new: true }).lean().exec();
     },
   },
 
   Message: {
     id:      (m) => m._id.toString(),
-    project: (m) => Project.findById(m.projectId).lean(),
-    sender:  (m) => User.findById(m.senderId).lean(),
+    project: (m) => Project.findById(m.projectId).lean().exec(),
+    sender:  (m) => User.findById(m.senderId).lean().exec(),
   },
 };
