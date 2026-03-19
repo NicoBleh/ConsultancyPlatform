@@ -11,7 +11,7 @@ const mockClients = [
 
 function renderPage(mocks: any[]) {
   return render(
-    <MockedProvider mocks={mocks} addTypename={false}>
+    <MockedProvider mocks={mocks}>
       <ClientsPage />
     </MockedProvider>,
   );

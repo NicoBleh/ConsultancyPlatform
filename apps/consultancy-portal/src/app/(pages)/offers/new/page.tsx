@@ -226,6 +226,7 @@ export default function NewOfferPage() {
                   type="button"
                   variant="ghost"
                   size="icon"
+                  aria-label="Remove item"
                   className="h-9 w-8 text-zinc-400 hover:text-red-500"
                   onClick={() => removeItem(i)}
                   disabled={items.length === 1}

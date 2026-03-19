@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MockedProvider } from '@apollo/client/testing/react';
@@ -16,7 +16,7 @@ const clientsMock = {
 
 function renderPage(mocks: any[] = [clientsMock]) {
   return render(
-    <MockedProvider mocks={mocks} addTypename={false}>
+    <MockedProvider mocks={mocks}>
       <NewOfferPage />
     </MockedProvider>,
   );
@@ -55,18 +55,17 @@ describe('NewOfferPage', () => {
     expect(namePlaceholders()).toHaveLength(2);
   });
 
-  it('Remove item button is disabled when only one item remains', () => {
+  it('Remove item button is disabled with one item and enabled after adding a second', async () => {
+    const user = userEvent.setup();
     renderPage();
-    // Only one row — the trash button should be disabled
-    const removeButtons = screen.getAllByRole('button', { name: '' }).filter(
-      (btn) => btn.querySelector('svg'),
-    );
-    // Find the trash button by its disabled state with 1 item
-    const trashBtn = screen.getAllByRole('button').find(
-      (btn) => btn.hasAttribute('disabled') && btn.closest('.grid'),
-    );
-    // With one item the remove button is disabled
-    expect(screen.getByRole('button', { name: /add item/i })).toBeEnabled();
+
+    expect(screen.getByRole('button', { name: /remove item/i })).toBeDisabled();
+
+    await user.click(screen.getByRole('button', { name: /add item/i }));
+
+    for (const btn of screen.getAllByRole('button', { name: /remove item/i })) {
+      expect(btn).toBeEnabled();
+    }
   });
 
   it('total updates when quantity and unit price are changed', async () => {
