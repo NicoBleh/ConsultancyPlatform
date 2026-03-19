@@ -16,13 +16,13 @@ import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
 
 const navItems = [
-  { href: '/dashboard',          label: 'Dashboard', icon: LayoutDashboard, exact: true },
-  { href: '/dashboard/clients',  label: 'Clients',   icon: Users },
-  { href: '/dashboard/projects', label: 'Projects',  icon: FolderKanban },
-  { href: '/dashboard/offers',   label: 'Offers',    icon: FileText },
-  { href: '/dashboard/services', label: 'Services',  icon: Wrench },
-  { href: '/dashboard/invoices', label: 'Invoices',  icon: Receipt },
-  { href: '/dashboard/messages', label: 'Messages',  icon: MessageSquare },
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, exact: true },
+  { href: '/clients',   label: 'Clients',   icon: Users },
+  { href: '/projects',  label: 'Projects',  icon: FolderKanban },
+  { href: '/offers',    label: 'Offers',    icon: FileText },
+  { href: '/services',  label: 'Services',  icon: Wrench },
+  { href: '/invoices',  label: 'Invoices',  icon: Receipt },
+  { href: '/messages',  label: 'Messages',  icon: MessageSquare },
 ];
 
 export function Sidebar() {
