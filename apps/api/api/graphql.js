@@ -65,15 +65,13 @@ export default async function handler(req, res) {
     const auth = await extractAuth(req);
     const fakeRequest = { auth };
 
-    // Vercel pre-parses the body; fall back to stream reading if not available.
-    let parsedBody = req.body;
-    if (parsedBody === undefined) {
-      const raw = await new Promise((resolve) => {
-        let data = '';
-        req.on('data', (chunk) => { data += chunk; });
-        req.on('end', () => resolve(data));
-      });
-      parsedBody = raw ? JSON.parse(raw) : undefined;
+    // Vercel pre-parses JSON bodies onto req.body.
+    // Handle all possible shapes: object, string, or absent.
+    let parsedBody;
+    if (req.body && typeof req.body === 'object') {
+      parsedBody = req.body;
+    } else if (typeof req.body === 'string' && req.body) {
+      parsedBody = JSON.parse(req.body);
     }
 
     const httpGraphQLResponse = await server.executeHTTPGraphQLRequest({
