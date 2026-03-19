@@ -1,27 +1,13 @@
 {
   "name": "consultancy-platform",
   "version": "1.0.0",
-  "type": "module",
+  "private": true,
   "workspaces": [
     "apps/*"
   ],
   "scripts": {
-    "dev": "node --watch src/index.js",
-    "start": "node src/index.js",
-    "seed": "node src/seed.js",
-    "dev:portal": "npm run dev --workspace=apps/consultancy-portal"
-  },
-  "dependencies": {
-    "@apollo/server": "^5.4.0",
-    "@as-integrations/fastify": "^3.1.0",
-    "@clerk/backend": "^3.2.1",
-    "@fastify/cors": "^11.2.0",
-    "dotenv": "^17.3.1",
-    "fastify": "^5.8.2",
-    "fastify-plugin": "^5.1.0",
-    "graphql": "^16.9.0",
-    "graphql-scalars": "^1.23.0",
-    "mongoose": "^9.3.1",
-    "svix": "^1.24.0"
+    "dev:api": "npm -w apps/api run dev",
+    "dev:portal": "npm -w apps/consultancy-portal run dev",
+    "seed": "npm -w apps/api run seed"
   }
 }

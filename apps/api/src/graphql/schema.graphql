@@ -247,7 +247,7 @@ input UpdateConsultancyInput {
 }
 
 input CreateClientInput {
-  consultancyId: ID!
+  consultancyId: ID
   companyName: String!
 }
 
