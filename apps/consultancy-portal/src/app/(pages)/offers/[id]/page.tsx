@@ -96,8 +96,10 @@ export default function OfferPage({ params }: { params: Promise<{ id: string }> 
     }
   }
 
-  const [sendOffer, { loading: sending }] = useMutation(SEND_OFFER, {
-    update(cache, { data: { sendOffer: updated } }) {
+  const [sendOffer, { loading: sending }] = useMutation<{ sendOffer: { status: string } }>(SEND_OFFER, {
+    update(cache, { data }) {
+      const updated = data?.sendOffer;
+      if (!updated) return;
       cache.modify({
         id: cache.identify({ __typename: 'Offer', id }),
         fields: { status: () => updated.status },
