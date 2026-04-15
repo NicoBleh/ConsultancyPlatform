@@ -16,7 +16,7 @@
     "@clerk/backend": "^3.2.1",
     "@fastify/cors": "^11.2.0",
     "dotenv": "^17.3.1",
-    "fastify": "^5.8.2",
+    "fastify": "^5.8.5",
     "fastify-plugin": "^5.1.0",
     "graphql": "^16.9.0",
     "graphql-scalars": "^1.23.0",
